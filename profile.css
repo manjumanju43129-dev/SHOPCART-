@@ -1,0 +1,139 @@
+/* Luxury Profile Card Styles */
+.luxury-profile-card {
+  background: linear-gradient(120deg, #181c2b 0%, #101522 100%);
+  border-radius: 24px;
+  box-shadow: 0 10px 32px 0 rgba(212, 175, 55, 0.15), 0 2px 8px 0 rgba(16, 21, 34, 0.10);
+  border: 2.5px solid #d4af37;
+  padding: 48px 36px 36px 36px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  margin: 40px auto;
+}
+.luxury-profile-pic-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 28px;
+}
+.luxury-profile-pic {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #d4af37;
+  background: #222;
+  box-shadow: 0 2px 16px 0 rgba(212, 175, 55, 0.15);
+}
+.luxury-edit-pic-label {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: #d4af37;
+  color: #101522;
+  border-radius: 50%;
+  padding: 8px 10px;
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px 0 rgba(212, 175, 55, 0.15);
+  border: 2px solid #fff;
+}
+.luxury-profile-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.luxury-profile-fields {
+  width: 100%;
+  margin-bottom: 24px;
+}
+.luxury-profile-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+.luxury-profile-field label {
+  color: #d4af37;
+  font-weight: 600;
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+.luxury-profile-field input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1.5px solid #bfa76a;
+  background: #222;
+  color: #f8f6f0;
+  font-size: 16px;
+  font-weight: 500;
+  outline: none;
+  transition: border 0.2s;
+}
+.luxury-profile-field input:focus {
+  border-color: #d4af37;
+}
+.luxury-profile-save-btn {
+  background: linear-gradient(120deg, #d4af37 0%, #bfa76a 100%);
+  color: #101522;
+  border: none;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  padding: 14px 32px;
+  cursor: pointer;
+  margin-top: 8px;
+  box-shadow: 0 2px 8px 0 rgba(212, 175, 55, 0.15);
+  transition: background 0.2s, color 0.2s;
+}
+.luxury-profile-save-btn:hover {
+  background: linear-gradient(120deg, #bfa76a 0%, #d4af37 100%);
+  color: #fff;
+}
+.luxury-profile-logout-btn {
+  background: transparent;
+  border: 2px solid #d4af37;
+  color: #d4af37;
+  font-weight: 700;
+  font-size: 16px;
+  border-radius: 10px;
+  padding: 12px 32px;
+  margin-top: 18px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.luxury-profile-logout-btn:hover {
+  background: #d4af37;
+  color: #101522;
+}
+body.light-mode {
+  background: linear-gradient(120deg, #f8f6f0 0%, #eaeaea 100%) !important;
+  color: #101522 !important;
+}
+body.light-mode .profile-container {
+  background: #fff !important;
+  color: #101522 !important;
+  border-color: #d4af37 !important;
+}
+body.light-mode .profile-name {
+  color: #bfa76a !important;
+}
+body.light-mode .profile-btn {
+  background: linear-gradient(120deg, #fffbe6 0%, #f8f6f0 100%) !important;
+  color: #d4af37 !important;
+}
+body.light-mode .profile-btn:hover {
+  background: #d4af37 !important;
+  color: #fff !important;
+}
+body.light-mode .logout-btn {
+  background: transparent !important;
+  color: #d4af37 !important;
+  border-color: #d4af37 !important;
+}
+body.light-mode .logout-btn:hover {
+  background: #d4af37 !important;
+  color: #fff !important;
+}

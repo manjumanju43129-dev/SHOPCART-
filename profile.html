@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile — ShopHub</title>
+  <link rel="stylesheet" href="styles.css" />
+   <link rel="stylesheet" href="profile.css" />
+  <style>
+    body {
+      background: linear-gradient(120deg, #181c2b 0%, #101522 100%);
+      color: #f8f6f0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .profile-container {
+      background: rgba(16, 21, 34, 0.98);
+      border-radius: 18px;
+      box-shadow: 0 10px 32px 0 rgba(212, 175, 55, 0.10), 0 2px 8px 0 rgba(16, 21, 34, 0.10);
+      border: 2px solid #d4af37;
+      padding: 40px 32px 32px 32px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+    }
+    .profile-pic {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #d4af37;
+      margin-bottom: 18px;
+      background: #222;
+      box-shadow: 0 2px 12px 0 rgba(212, 175, 55, 0.10);
+    }
+    .profile-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: #d4af37;
+      margin-bottom: 6px;
+    }
+    .profile-info {
+      font-size: 15px;
+      color: #bfa76a;
+      margin-bottom: 18px;
+    }
+    .profile-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .profile-btn {
+      background: linear-gradient(120deg, #d4af37 0%, #bfa76a 100%);
+      color: #101522;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 12px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      box-shadow: 0 2px 8px 0 rgba(212, 175, 55, 0.10);
+    }
+    .profile-btn:hover {
+      background: linear-gradient(120deg, #bfa76a 0%, #d4af37 100%);
+      color: #fff;
+    }
+    .logout-btn {
+      background: transparent;
+      border: 1.5px solid #d4af37;
+      color: #d4af37;
+      font-weight: 700;
+      transition: background 0.2s, color 0.2s;
+    }
+    .logout-btn:hover {
+      background: #d4af37;
+      color: #101522;
+    }
+  </style>
+</head>
+<body>
+  <div class="luxury-profile-card">
+    <div class="luxury-profile-pic-wrapper">
+      <img src="profile-pic.png" alt="Profile Picture" class="luxury-profile-pic" id="profilePicImg" onerror="this.src='https://ui-avatars.com/api/?name=User&background=d4af37&color=101522&rounded=true'">
+      <input type="file" id="profilePicInput" accept="image/*" style="display:none;">
+      <label for="profilePicInput" class="luxury-edit-pic-label" title="Change profile picture">✏️</label>
+    </div>
+    <form class="luxury-profile-form">
+      <div class="luxury-profile-fields">
+        <div class="luxury-profile-field">
+          <label for="luxuryName">Full Name</label>
+          <input type="text" id="luxuryName" value="Alexa Rawles" />
+        </div>
+        <div class="luxury-profile-field">
+          <label for="luxuryNick">Nick Name</label>
+          <input type="text" id="luxuryNick" value="Lexi" />
+        </div>
+        <div class="luxury-profile-field">
+          <label for="luxuryEmail">Email</label>
+          <input type="email" id="luxuryEmail" value="alexarawles@gmail.com" />
+        </div>
+        <div class="luxury-profile-field">
+          <label for="luxuryCountry">Country</label>
+          <input type="text" id="luxuryCountry" value="USA" />
+        </div>
+        <div class="luxury-profile-field">
+          <label for="luxuryGender">Gender</label>
+          <input type="text" id="luxuryGender" value="Female" />
+        </div>
+      </div>
+      <button class="luxury-profile-save-btn" type="submit">Save Changes</button>
+    </form>
+    <button class="luxury-profile-logout-btn" onclick="logout()">Logout</button>
+  </div>
+  <script>
+    function logout() {
+      // Add your logout logic here
+      alert('Logged out!');
+      window.location.href = 'index.html';
+    }
+  </script>
+    <script src="profile.js"></script>
+    <script>
+      function logout() {
+        alert('Logged out!');
+        window.location.href = 'index.html';
+      }
+      // Show file input when label is clicked
+      document.querySelector('.luxury-edit-pic-label').addEventListener('click', function() {
+        document.getElementById('profilePicInput').click();
+      });
+      // Save button handler
+      document.querySelector('.luxury-profile-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        alert('Profile updated!');
+      });
+    </script>
+</body>
+</html>

@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — ShopHub</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --green-dark: #1C262B;
+      --green-main: #2D503C;
+      --green-bg: #243d32;
+      --white: #EFEFFA;
+      --border: rgba(255, 255, 255, 0.25);
+      --accent: #a0ffa0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--green-dark);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: var(--white);
+    }
+
+    .login-card {
+      background: var(--green-main);
+      padding: 40px;
+      border-radius: 4px;
+      border: 3px solid var(--white);
+      width: 100%;
+      max-width: 440px;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    .login-brand {
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .login-brand a {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .login-subtitle {
+      text-align: center;
+      color: var(--white);
+      opacity: 0.7;
+      margin-bottom: 28px;
+      font-size: 14px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      margin-bottom: 24px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px 0;
+      text-align: center;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--white);
+      background: transparent;
+      border: none;
+      transition: all 0.2s;
+      font-family: inherit;
+      opacity: 0.6;
+    }
+
+    .tab.active {
+      background: rgba(255, 255, 255, 0.1);
+      opacity: 1;
+    }
+
+    .tab:hover:not(.active) {
+      opacity: 0.8;
+    }
+
+    /* Panels and steps */
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .step {
+      display: none;
+    }
+
+    .step.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    /* Form elements */
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      font-size: 15px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-family: inherit;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(160, 255, 160, 0.1);
+    }
+
+    .field input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      background: var(--green-dark);
+      color: var(--white);
+      border: 2px solid var(--white);
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, transform 0.2s;
+      margin-top: 4px;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background: var(--white);
+      color: var(--green-main);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+      padding: 0;
+      text-decoration: underline;
+    }
+
+    /* Messages */
+    .msg {
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      display: none;
+      text-align: center;
+    }
+
+    .msg.error {
+      display: block;
+      background: rgba(231, 76, 60, 0.15);
+      color: #ff9999;
+      border: 1px solid rgba(231, 76, 60, 0.3);
+    }
+
+    .msg.success {
+      display: block;
+      background: rgba(46, 204, 113, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(46, 204, 113, 0.3);
+    }
+
+    .msg.info {
+      display: block;
+      background: rgba(52, 152, 219, 0.15);
+      color: #99ccff;
+      border: 1px solid rgba(52, 152, 219, 0.3);
+    }
+
+    /* OTP input */
+    .otp-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    .otp-row input {
+      width: 48px;
+      height: 56px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .otp-row input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 20px 0;
+      font-size: 12px;
+      opacity: 0.5;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider span {
+      padding: 0 12px;
+    }
+
+    /* Google button */
+    .google-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    /* Password toggle */
+    .pw-wrap {
+      position: relative;
+    }
+
+    .pw-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* Step indicator */
+    .step-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .step-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: background 0.3s;
+    }
+
+    .step-dot.done {
+      background: var(--accent);
+    }
+
+    .step-dot.current {
+      background: var(--white);
+    }
+
+    .email-badge {
+      text-align: center;
+      font-size: 13px;
+      color: var(--accent);
+      margin-bottom: 16px;
+      word-break: break-all;
+    }
+
+    .footer-text {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 12px;
+      opacity: 0.5;
+    }
+
+    .footer-text a {
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(120%);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideOut {
+      from {
+        transform: translateX(0);
+        opacity: 1;
+      }
+
+      to {
+        transform: translateX(120%);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .login-card {
+        padding: 28px 18px;
+      }
+
+      .otp-row input {
+        width: 42px;
+        height: 50px;
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-card">
+    <div class="login-brand"><a href="index.html">shopcart</a></div>
+    <p class="login-subtitle">Sign in to continue shopping</p>
+
+    <div id="msg" class="msg"></div>
+
+    <!-- Google Sign-In -->
+    <div class="google-wrap">
+      <div id="g_id_onload" data-client_id="590513627756-s8k52kdq5vqqqthbt4grb8v07cpv1i0b.apps.googleusercontent.com"
+        data-callback="handleGoogleLogin" data-auto_prompt="false">
+      </div>
+      <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="signin_with"
+        data-shape="rectangular" data-width="380" data-logo_alignment="left">
+      </div>
+    </div>
+
+    <div class="divider"><span>or</span></div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('signin')">Sign In</button>
+      <button class="tab" onclick="switchTab('register')">Create Account</button>
+    </div>
+
+    <!-- ═══ SIGN IN PANEL ═══ -->
+    <div id="signinPanel" class="panel active">
+      <form onsubmit="handleSignIn(event)">
+        <div class="field">
+          <label for="siEmail">Email or Username</label>
+          <input id="siEmail" type="text" placeholder="you@example.com" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="siPassword">Password</label>
+          <div class="pw-wrap">
+            <input id="siPassword" type="password" placeholder="Your password" required autocomplete="current-password">
+            <button type="button" class="pw-toggle" onclick="togglePw('siPassword',this)">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="btn" id="signinBtn">SIGN IN</button>
+      </form>
+    </div>
+
+    <!-- ═══ REGISTER PANEL (3 steps) ═══ -->
+    <div id="registerPanel" class="panel">
+
+      <!-- Step indicator dots -->
+      <div class="step-dots" id="stepDots">
+        <div class="step-dot current" data-step="1"></div>
+        <div class="step-dot" data-step="2"></div>
+        <div class="step-dot" data-step="3"></div>
+      </div>
+
+      <!-- STEP 1: Enter email -->
+      <div id="regStep1" class="step active">
+        <div class="field">
+          <label for="regEmail">Email Address</label>
+          <input id="regEmail" type="email" placeholder="you@example.com" required autocomplete="email">
+        </div>
+        <button type="button" class="btn" id="sendOtpBtn" onclick="sendOTP()">SEND VERIFICATION CODE</button>
+      </div>
+
+      <!-- STEP 2: Enter OTP -->
+      <div id="regStep2" class="step">
+        <div class="email-badge" id="otpEmailBadge"></div>
+        <p style="text-align:center;font-size:14px;margin-bottom:6px;">Enter the 6-digit code</p>
+        <div class="otp-row" id="otpRow">
+          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit">
+          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit">
+          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit">
+          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit">
+          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit">
+          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" class="otp-digit">
+        </div>
+        <button type="button" class="btn" id="verifyOtpBtn" onclick="verifyOTP()">VERIFY CODE</button>
+        <p style="text-align:center;margin-top:12px;">
+          <button type="button" class="btn-link" onclick="sendOTP()">Resend code</button>
+          &nbsp;·&nbsp;
+          <button type="button" class="btn-link" onclick="goToStep(1)">Change email</button>
+        </p>
+      </div>
+
+      <!-- STEP 3: Username + Password -->
+      <div id="regStep3" class="step">
+        <div class="email-badge" id="verifiedEmailBadge"></div>
+        <div class="field">
+          <label for="regUsername">Choose a Username</label>
+          <input id="regUsername" type="text" placeholder="Your display name" autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="regPassword">Create Password</label>
+          <div class="pw-wrap">
+            <input id="regPassword" type="password" placeholder="Min 6 characters" required minlength="6"
+              autocomplete="new-password">
+            <button type="button" class="pw-toggle" onclick="togglePw('regPassword',this)">👁</button>
+          </div>
+        </div>
+        <button type="button" class="btn" id="createAccBtn" onclick="createAccount()">CREATE ACCOUNT</button>
+      </div>
+    </div>
+
+    <p class="footer-text"><a href="index.html">← Back to ShopHub</a></p>
+  </div>
+
+  <script>
+    /* ── Redirect if already logged in ── */
+    (function () {
+      if (localStorage.getItem('shopHubLoggedIn')) {
+        window.location.href = 'index.html';
+      }
+    })();
+
+    let regEmail = '';
+
+    /* ── Google Sign-In ── */
+    function handleGoogleLogin(response) {
+      showMsg('Signing in with Google...', 'info');
+      fetch('/api/google-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential: response.credential })
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (res) {
+          if (res.ok && res.data.success) {
+            saveAndRedirect(res.data.user, res.data.token, res.data.google_profile);
+          } else {
+            showMsg(res.data.error || 'Google login failed.', 'error');
+          }
+        })
+        .catch(function () {
+          showMsg('Cannot reach server. Run: python app.py', 'error');
+        });
+    }
+
+    /* ── Tab switching ── */
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(function (t, i) {
+        t.classList.toggle('active', (tab === 'signin' && i === 0) || (tab === 'register' && i === 1));
+      });
+      document.getElementById('signinPanel').classList.toggle('active', tab === 'signin');
+      document.getElementById('registerPanel').classList.toggle('active', tab === 'register');
+      clearMsg();
+    }
+
+    /* ── Step navigation ── */
+    function goToStep(n) {
+      clearMsg();
+      for (var i = 1; i <= 3; i++) {
+        document.getElementById('regStep' + i).classList.toggle('active', i === n);
+      }
+      // Update dots
+      document.querySelectorAll('.step-dot').forEach(function (dot) {
+        var s = parseInt(dot.getAttribute('data-step'));
+        dot.className = 'step-dot' + (s < n ? ' done' : (s === n ? ' current' : ''));
+      });
+    }
+
+    /* ── Messages ── */
+    function showMsg(text, type) {
+      var el = document.getElementById('msg');
+      el.textContent = text;
+      el.className = 'msg ' + type;
+    }
+    function clearMsg() {
+      var el = document.getElementById('msg');
+      el.textContent = '';
+      el.className = 'msg';
+    }
+    function toast(text, type) {
+      var old = document.getElementById('_t');
+      if (old) old.remove();
+      var d = document.createElement('div');
+      d.id = '_t'; d.textContent = text;
+      var bg = type === 'success' ? '#27ae60' : type === 'error' ? '#c0392b' : '#2980b9';
+      d.style.cssText = 'position:fixed;top:20px;right:20px;z-index:9999;padding:14px 22px;border-radius:8px;font-size:14px;font-weight:600;color:#fff;background:' + bg + ';box-shadow:0 6px 20px rgba(0,0,0,0.4);animation:slideIn 0.3s ease-out;font-family:inherit;max-width:340px;';
+      document.body.appendChild(d);
+      setTimeout(function () { d.style.animation = 'slideOut 0.3s ease-in forwards'; setTimeout(function () { d.remove(); }, 300); }, 3500);
+    }
+    function togglePw(id, btn) {
+      var inp = document.getElementById(id);
+      if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🔒'; }
+      else { inp.type = 'password'; btn.textContent = '👁'; }
+    }
+
+    /* ── OTP input auto-focus ── */
+    (function () {
+      document.addEventListener('DOMContentLoaded', function () {
+        var digits = document.querySelectorAll('.otp-digit');
+        digits.forEach(function (inp, idx) {
+          inp.addEventListener('input', function () {
+            this.value = this.value.replace(/[^0-9]/g, '');
+            if (this.value && idx < digits.length - 1) digits[idx + 1].focus();
+          });
+          inp.addEventListener('keydown', function (e) {
+            if (e.key === 'Backspace' && !this.value && idx > 0) digits[idx - 1].focus();
+          });
+          inp.addEventListener('paste', function (e) {
+            e.preventDefault();
+            var text = (e.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g, '');
+            for (var i = 0; i < digits.length && i < text.length; i++) {
+              digits[i].value = text[i];
+            }
+            if (text.length >= digits.length) digits[digits.length - 1].focus();
+          });
+        });
+      });
+    })();
+
+    function getOTPValue() {
+      var val = '';
+      document.querySelectorAll('.otp-digit').forEach(function (inp) { val += inp.value; });
+      return val;
+    }
+
+    /* ══════ STEP 1: Send OTP ══════ */
+    async function sendOTP() {
+      clearMsg();
+      var email = document.getElementById('regEmail').value.trim();
+      if (!email || !email.includes('@')) {
+        showMsg('Please enter a valid email address.', 'error');
+        return;
+      }
+      regEmail = email;
+
+      var btn = document.getElementById('sendOtpBtn');
+      btn.disabled = true; btn.textContent = 'SENDING...';
+
+      try {
+        var resp = await fetch('/api/send-registration-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email })
+        });
+        var data = await resp.json();
+
+        if (resp.ok && data.success) {
+          showMsg(data.message, 'success');
+          document.getElementById('otpEmailBadge').textContent = '📧 ' + email;
+
+          // Show dev OTP if returned (SMTP not configured)
+          if (data.dev_otp) {
+            showMsg('Code: ' + data.dev_otp + ' (shown because SMTP not configured)', 'info');
+          }
+
+          goToStep(2);
+          // Focus first OTP input
+          setTimeout(function () { document.querySelector('.otp-digit').focus(); }, 100);
+        } else {
+          showMsg(data.error || 'Failed to send code.', 'error');
+        }
+      } catch (err) {
+        showMsg('Cannot reach server. Run: python app.py', 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'SEND VERIFICATION CODE';
+      }
+    }
+
+    /* ══════ STEP 2: Verify OTP ══════ */
+    async function verifyOTP() {
+      clearMsg();
+      var otp = getOTPValue();
+      if (otp.length !== 6) {
+        showMsg('Please enter the complete 6-digit code.', 'error');
+        return;
+      }
+
+      var btn = document.getElementById('verifyOtpBtn');
+      btn.disabled = true; btn.textContent = 'VERIFYING...';
+
+      try {
+        var resp = await fetch('/api/verify-registration-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: regEmail, otp: otp })
+        });
+        var data = await resp.json();
+
+        if (resp.ok && data.success) {
+          showMsg('Email verified! Now set your username and password.', 'success');
+          toast('Email verified!', 'success');
+          document.getElementById('verifiedEmailBadge').textContent = '✅ ' + regEmail;
+          goToStep(3);
+          setTimeout(function () { document.getElementById('regUsername').focus(); }, 100);
+        } else {
+          showMsg(data.error || 'Invalid code.', 'error');
+        }
+      } catch (err) {
+        showMsg('Cannot reach server. Run: python app.py', 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'VERIFY CODE';
+      }
+    }
+
+    /* ══════ STEP 3: Create Account ══════ */
+    async function createAccount() {
+      clearMsg();
+      var username = document.getElementById('regUsername').value.trim();
+      var password = document.getElementById('regPassword').value;
+
+      if (!password || password.length < 6) {
+        showMsg('Password must be at least 6 characters.', 'error');
+        return;
+      }
+
+      var btn = document.getElementById('createAccBtn');
+      btn.disabled = true; btn.textContent = 'CREATING ACCOUNT...';
+
+      try {
+        var resp = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: regEmail, username: username || undefined, password: password })
+        });
+        var data = await resp.json();
+
+        if (resp.ok && data.success) {
+          showMsg('Account created! Signing you in...', 'success');
+          toast('Welcome to ShopHub!', 'success');
+          setTimeout(function () { saveAndRedirect(data.user, data.token); }, 1000);
+        } else {
+          showMsg(data.error || 'Registration failed.', 'error');
+        }
+      } catch (err) {
+        showMsg('Cannot reach server. Run: python app.py', 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'CREATE ACCOUNT';
+      }
+    }
+
+    /* ── Sign In ── */
+    async function handleSignIn(e) {
+      e.preventDefault();
+      clearMsg();
+      var identifier = document.getElementById('siEmail').value.trim();
+      var password = document.getElementById('siPassword').value;
+      if (!identifier || !password) { showMsg('Please fill in all fields.', 'error'); return; }
+
+      var btn = document.getElementById('signinBtn');
+      btn.disabled = true; btn.textContent = 'SIGNING IN...';
+
+      try {
+        var resp = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: identifier, password: password })
+        });
+        var data = await resp.json();
+        if (resp.ok && data.success) {
+          saveAndRedirect(data.user, data.token);
+        } else {
+          showMsg(data.error || 'Invalid credentials.', 'error');
+        }
+      } catch (err) {
+        showMsg('Cannot reach server. Run: python app.py', 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'SIGN IN';
+      }
+    }
+
+    /* ── Save & redirect ── */
+    function saveAndRedirect(user, token, googleProfile) {
+      // Store JWT token
+      if (token) localStorage.setItem('shopHubToken', token);
+      localStorage.setItem('shopHubLoggedIn', JSON.stringify({
+        id: user.id,
+        phone: user.phone || null,
+        username: user.username || null,
+        email: user.email || null,
+        role: user.role,
+        picture: googleProfile ? googleProfile.picture : null,
+        loginTime: new Date().toLocaleString()
+      }));
+      showMsg('Welcome! Redirecting...', 'success');
+      toast('Welcome, ' + (user.username || user.email || 'User') + '!', 'success');
+      setTimeout(function () { window.location.href = 'index.html'; }, 1200);
+    }
+  </script>
+</body>
+
+</html>

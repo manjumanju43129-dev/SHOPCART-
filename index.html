@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>shopcart — Curated Shopping</title>
+  <link rel="stylesheet" href="loader.css" />
+  <style>
+    :root {
+      --green-dark: #1C262B;
+      --green-main: #2D503C;
+      --green-bg: #243d32;
+      --white: #EFEFFA;
+      --border: rgba(255, 255, 255, 0.25);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* Outer frame: dark green */
+    .page-outer {
+      min-height: 100vh;
+      background: var(--green-dark);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Inner white border frame */
+    .page-frame {
+      width: 100%;
+      max-width: 1400px;
+      min-height: calc(100vh - 40px);
+      border: 3px solid var(--white);
+      border-radius: 4px;
+      background: var(--green-main);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .hero-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 40px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .hero-brand {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--white);
+    }
+
+    .hero-nav {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .hero-nav a {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      transition: opacity 0.2s;
+    }
+
+    .hero-nav a:hover {
+      opacity: 0.85;
+    }
+
+    .hero-nav .nav-login {
+      padding: 8px 18px;
+      border: 1.5px solid var(--white);
+      border-radius: 6px;
+    }
+
+    /* User profile in header */
+    .nav-profile {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .nav-profile.active {
+      display: flex;
+    }
+
+    .nav-profile img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid var(--white);
+      object-fit: cover;
+    }
+
+    .nav-profile .profile-initial {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid var(--white);
+      background: rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--white);
+    }
+
+    .nav-profile .profile-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--white);
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .profile-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 8px;
+      background: var(--green-dark);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      min-width: 220px;
+      padding: 14px;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .profile-dropdown.show {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .profile-dropdown .pd-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--white);
+      margin-bottom: 2px;
+    }
+
+    .profile-dropdown .pd-email {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 12px;
+      word-break: break-all;
+    }
+
+    .profile-dropdown .pd-logout {
+      display: block;
+      width: 100%;
+      padding: 8px 0;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--white);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.2s;
+      font-family: inherit;
+    }
+
+    .profile-dropdown .pd-logout:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .hero-nav .nav-bag {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Hamburger for mobile */
+    .hamburger {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--white);
+      font-size: 24px;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    /* Left sidebar icons */
+    .sidebar-icons {
+      position: absolute;
+      left: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      z-index: 5;
+    }
+
+    .sidebar-icons a {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--green-main);
+      text-decoration: none;
+      font-size: 18px;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+
+    .sidebar-icons a:hover {
+      transform: scale(1.08);
+      opacity: 0.9;
+    }
+
+    /* Hero content area */
+    .hero-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 40px 40px 60px 100px;
+      min-height: 70vh;
+      position: relative;
+    }
+
+    .hero-content {
+      max-width: 560px;
+      z-index: 2;
+    }
+
+    .hero-tag {
+      font-size: 14px;
+      letter-spacing: 1px;
+      opacity: 0.9;
+      margin-bottom: 8px;
+    }
+
+    .hero-subtitle {
+      font-size: 18px;
+      margin-bottom: 16px;
+      opacity: 0.95;
+    }
+
+    .hero-title {
+      font-size: clamp(48px, 8vw, 86px);
+      font-weight: 900;
+      letter-spacing: 4px;
+      line-height: 1.05;
+      margin-bottom: 8px;
+      color: var(--white);
+    }
+
+    .hero-title-ai {
+      display: inline-block;
+      opacity: 0;
+      animation: aiReveal 2.2s ease-out 0.8s forwards;
+      letter-spacing: 6px;
+    }
+
+    .hero-desc {
+      font-size: 16px;
+      line-height: 1.65;
+      opacity: 0.92;
+      margin-bottom: 28px;
+      max-width: 480px;
+    }
+
+    @keyframes aiReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(12px);
+        letter-spacing: 12px;
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+        letter-spacing: 6px;
+      }
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-explore {
+      background: var(--green-dark);
+      color: var(--white);
+      border: 2px solid var(--white);
+      padding: 14px 32px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-explore:hover {
+      background: var(--white);
+      color: var(--green-main);
+    }
+
+    .btn-watch {
+      background: transparent;
+      color: var(--white);
+      border: 2px solid var(--white);
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-watch:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Hero image */
+    .hero-image-wrap {
+      position: absolute;
+      right: 40px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: clamp(280px, 38vw, 480px);
+      height: clamp(320px, 45vw, 560px);
+      z-index: 1;
+    }
+
+    .hero-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center bottom;
+    }
+
+    .hero-image-placeholder {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 80px;
+      opacity: 0.7;
+    }
+
+    /* ──── Product Recommendations Section ──── */
+    .recommend-section {
+      padding: 80px 0 100px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .recommend-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--white), transparent);
+      opacity: 0.3;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 56px;
+      padding: 0 40px;
+      animation: sectionReveal 0.8s ease-out;
+    }
+
+    .section-header .section-tag {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      opacity: 0.6;
+      margin-bottom: 12px;
+      animation: tagSlide 1s ease-out 0.3s backwards;
+    }
+
+    .section-header h1 {
+      font-size: 46px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      color: var(--white);
+      letter-spacing: 1px;
+    }
+
+    .section-header p {
+      font-size: 16px;
+      opacity: 0.8;
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ─── Carousel Container ─── */
+    .carousel-wrapper {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      padding: 20px 0 40px;
+    }
+
+    /* Left / right gradient fade edges */
+    .carousel-wrapper::before,
+    .carousel-wrapper::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 80px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .carousel-wrapper::before {
+      left: 0;
+      background: linear-gradient(90deg, var(--green-main), transparent);
+    }
+
+    .carousel-wrapper::after {
+      right: 0;
+      background: linear-gradient(-90deg, var(--green-main), transparent);
+    }
+
+    .carousel-track {
+      display: flex;
+      gap: 28px;
+      width: max-content;
+      animation: scrollCarousel 28s linear infinite;
+      will-change: transform;
+    }
+
+    .carousel-wrapper:hover .carousel-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes scrollCarousel {
+      0% {
+        transform: translateX(0);
+      }
+
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    /* ─── Product Card – Carousel ─── */
+    .product-card {
+      flex: 0 0 300px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .product-card::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 16px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), transparent 50%, rgba(160, 255, 160, 0.3));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .product-card:hover::before {
+      opacity: 1;
+    }
+
+    .product-card:hover {
+      transform: translateY(-12px) scale(1.04);
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.35),
+        0 0 30px rgba(160, 255, 160, 0.08);
+    }
+
+    .product-image {
+      width: 100%;
+      height: 220px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .product-image::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.06) 50%, transparent 70%);
+      animation: shimmer 4s ease-in-out infinite;
+    }
+
+    .product-info {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .product-name {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--white);
+      transition: text-shadow 0.3s;
+    }
+
+    .product-card:hover .product-name {
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+    }
+
+    .product-rating {
+      font-size: 12px;
+      opacity: 0.65;
+    }
+
+    .product-price {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--white);
+      transition: all 0.35s;
+    }
+
+    .product-card:hover .product-price {
+      color: #a0ffa0;
+      transform: scale(1.06);
+    }
+
+    .product-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(160, 255, 160, 0.15);
+      backdrop-filter: blur(6px);
+      color: #a0ffa0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(160, 255, 160, 0.25);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: all 0.35s;
+    }
+
+    .product-card:hover .product-badge {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── Animations ─── */
+    @keyframes sectionReveal {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes tagSlide {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+        letter-spacing: 8px;
+      }
+
+      to {
+        opacity: 0.6;
+        transform: translateY(0);
+        letter-spacing: 4px;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes shimmer {
+      0% {
+        transform: translateX(-100%);
+      }
+
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
+    /* ─── Call to Action ─── */
+    .recommend-cta {
+      text-align: center;
+      padding: 0 40px;
+      animation: fadeIn 0.6s ease-out 0.8s backwards;
+    }
+
+    .view-all-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 40px;
+      background: transparent;
+      color: var(--white);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 1px;
+      border-radius: 50px;
+      border: 2px solid var(--white);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .view-all-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--white);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 0;
+    }
+
+    .view-all-btn:hover::before {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .view-all-btn span,
+    .view-all-btn .btn-arrow {
+      position: relative;
+      z-index: 1;
+    }
+
+    .view-all-btn:hover {
+      color: var(--green-main);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .view-all-btn .btn-arrow {
+      display: inline-block;
+      transition: transform 0.3s;
+    }
+
+    .view-all-btn:hover .btn-arrow {
+      transform: translateX(4px);
+    }
+
+    .badge-line {
+      font-size: 14px;
+      margin-top: 28px;
+      opacity: 0.65;
+      letter-spacing: 0.5px;
+      animation: fadeIn 0.6s ease-out 1s backwards;
+    }
+
+    /* Footer – Ranboo style */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 48px 40px 32px;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .footer-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 40px;
+      max-width: 1000px;
+      margin: 0 auto 40px;
+    }
+
+    .footer-brand {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .footer-links a:hover {
+      opacity: 1;
+    }
+
+    .footer-subscribe {
+      max-width: 320px;
+    }
+
+    .footer-subscribe label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 8px;
+      opacity: 0.9;
+    }
+
+    .footer-subscribe input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .footer-subscribe input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .footer-subscribe button {
+      padding: 10px 20px;
+      background: var(--white);
+      color: var(--green-main);
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .footer-subscribe button:hover {
+      opacity: 0.95;
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .footer-social a {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .footer-bottom {
+      text-align: center;
+      font-size: 13px;
+      opacity: 0.75;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-bottom a {
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    /* Mobile */
+    @media (max-width: 900px) {
+      .sidebar-icons {
+        display: none;
+      }
+
+      .hero-wrap {
+        padding: 24px 20px 40px 20px;
+        flex-direction: column;
+        text-align: center;
+        min-height: auto;
+      }
+
+      .hero-content {
+        max-width: 100%;
+      }
+
+      .hero-desc {
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .hero-buttons {
+        justify-content: center;
+      }
+
+      .hero-image-wrap {
+        position: relative;
+        right: auto;
+        top: auto;
+        transform: none;
+        margin-top: 24px;
+        width: 100%;
+        max-width: 320px;
+        height: 280px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .hero-nav {
+        display: none;
+      }
+
+      .hero-nav.mobile-open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        right: 20px;
+        background: var(--green-main);
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        gap: 16px;
+      }
+
+      .hamburger {
+        display: block;
+      }
+
+      .recommend-section {
+        padding: 40px 0 60px;
+      }
+
+      .product-card {
+        flex: 0 0 260px;
+      }
+
+      .product-image {
+        height: 180px;
+        font-size: 56px;
+      }
+
+      .section-header h1 {
+        font-size: 28px;
+        margin-bottom: 12px;
+      }
+
+      .section-header p {
+        font-size: 14px;
+      }
+
+      .footer-grid {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .product-card {
+        flex: 0 0 220px;
+      }
+
+      .product-image {
+        height: 150px;
+        font-size: 44px;
+      }
+
+      .product-name {
+        font-size: 14px;
+      }
+
+      .product-price {
+        font-size: 16px;
+      }
+
+      .carousel-track {
+        gap: 18px;
+      }
+
+      .section-header h1 {
+        font-size: 22px;
+      }
+
+      .section-header p {
+        font-size: 13px;
+      }
+
+      .recommend-cta {
+        padding: 0 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="globalLoader" class="loader-overlay">
+    <div class="loader">
+      <div class="inner one"></div>
+      <div class="inner two"></div>
+      <div class="inner three"></div>
+    </div>
+  </div>
+
+  <div class="page-outer">
+    <div class="page-frame">
+      <header class="hero-header">
+        <a href="index.html" class="hero-brand">shopcart</a>
+        <nav class="hero-nav" id="heroNav">
+          <a href="index.html">Home</a>
+          <a href="#about">About</a>
+          <a href="home.html">Shop All</a>
+          <a href="login.html" class="nav-login" id="navLoginBtn">Login</a>
+          <div class="nav-profile" id="navProfile" onclick="toggleProfileDropdown()">
+            <div id="profileAvatar"></div>
+            <span class="profile-name" id="profileName"></span>
+            <div class="profile-dropdown" id="profileDropdown">
+              <div class="pd-name" id="pdName"></div>
+              <div class="pd-email" id="pdEmail"></div>
+              <div class="pd-role" id="pdRole"></div>
+              <button class="pd-logout" onclick="logoutUser()">Sign Out</button>
+            </div>
+          </div>
+          <a href="home.html" class="nav-bag">Bag <span id="headerBagCount">0</span></a>
+        </nav>
+        <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+      </header>
+
+      <div class="sidebar-icons">
+        <a href="https://github.com" target="_blank" rel="noopener" aria-label="GitHub">⌘</a>
+        <a href="#about" aria-label="About">ⓘ</a>
+        <a href="home.html" aria-label="Shop">🛍</a>
+      </div>
+
+      <section class="hero-wrap">
+        <div class="hero-content">
+          <p class="hero-tag">#1 Shopping</p>
+          <p class="hero-subtitle">Curated Store</p>
+          <h1 class="hero-title">
+            SHOPCART<span class="hero-title-ai"> AI</span>
+          </h1>
+          <p class="hero-desc">
+            Explore curated products, great deals, and fast delivery. Shop smart with AI-powered recommendations and
+            become a savvy shopper.
+          </p>
+          <div class="hero-buttons">
+            <a href="home.html" class="btn-explore">EXPLORE MORE</a>
+            <a href="login.html" class="btn-watch" id="heroLoginBtn">► LOG IN</a>
+          </div>
+        </div>
+        <div class="hero-image-wrap">
+          <div class="hero-image-placeholder" aria-hidden="true">🛒</div>
+        </div>
+      </section>
+
+      <section class="recommend-section" id="about">
+        <div class="section-header">
+          <p class="section-tag">✦ Curated For You</p>
+          <h1>Featured Collections</h1>
+          <p>Handpicked premium products — hover to explore, scroll to discover</p>
+        </div>
+
+        <div class="carousel-wrapper">
+          <div class="carousel-track">
+            <!-- Original set -->
+            <div class="product-card">
+              <div class="product-badge">Popular</div>
+              <div class="product-image">👔</div>
+              <div class="product-info">
+                <div class="product-name">Premium Black Blazer</div>
+                <div class="product-rating">⭐ 4.9 · 342 reviews</div>
+                <div class="product-price">$245.00 USD</div>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div class="product-badge">Trending</div>
+              <div class="product-image">👖</div>
+              <div class="product-info">
+                <div class="product-name">Designer Denim Jeans</div>
+                <div class="product-rating">⭐ 4.8 · 287 reviews</div>
+                <div class="product-price">$165.00 USD</div>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div class="product-badge">Best Seller</div>
+              <div class="product-image">⌚</div>
+              <div class="product-info">
+                <div class="product-name">Luxury Chronograph Watch</div>
+                <div class="product-rating">⭐ 4.9 · 521 reviews</div>
+                <div class="product-price">$450.00 USD</div>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div class="product-badge">New</div>
+              <div class="product-image">👕</div>
+              <div class="product-info">
+                <div class="product-name">Silk Dress Shirt White</div>
+                <div class="product-rating">⭐ 4.7 · 198 reviews</div>
+                <div class="product-price">$95.00 USD</div>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div class="product-badge">Hot</div>
+              <div class="product-image">🕶️</div>
+              <div class="product-info">
+                <div class="product-name">Designer Sunglasses UV</div>
+                <div class="product-rating">⭐ 4.8 · 156 reviews</div>
+                <div class="product-price">$185.00 USD</div>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div class="product-badge">Premium</div>
+              <div class="product-image">👞</div>
+              <div class="product-info">
+                <div class="product-name">Italian Leather Loafers</div>
+                <div class="product-rating">⭐ 4.9 · 264 reviews</div>
+                <div class="product-price">$220.00 USD</div>
+              </div>
+            </div>
+
+            <!-- Duplicate set for seamless infinite loop -->
+            <div class="product-card">
+              <div class="product-badge">Popular</div>
+              <div class="product-image">👔</div>
+              <div class="product-info">
+                <div class="product-name">Premium Black Blazer</div>
+                <div class="product-rating">⭐ 4.9 · 342 reviews</div>
+                <div class="product-price">$245.00 USD</div>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div class="product-badge">Trending</div>
+              <div class="product-image">👖</div>
+              <div class="product-info">
+                <div class="product-name">Designer Denim Jeans</div>
+                <div class="product-rating">⭐ 4.8 · 287 reviews</div>
+                <div class="product-price">$165.00 USD</div>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div class="product-badge">Best Seller</div>
+              <div class="product-image">⌚</div>
+              <div class="product-info">
+                <div class="product-name">Luxury Chronograph Watch</div>
+                <div class="product-rating">⭐ 4.9 · 521 reviews</div>
+                <div class="product-price">$450.00 USD</div>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div class="product-badge">New</div>
+              <div class="product-image">👕</div>
+              <div class="product-info">
+                <div class="product-name">Silk Dress Shirt White</div>
+                <div class="product-rating">⭐ 4.7 · 198 reviews</div>
+                <div class="product-price">$95.00 USD</div>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div class="product-badge">Hot</div>
+              <div class="product-image">🕶️</div>
+              <div class="product-info">
+                <div class="product-name">Designer Sunglasses UV</div>
+                <div class="product-rating">⭐ 4.8 · 156 reviews</div>
+                <div class="product-price">$185.00 USD</div>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div class="product-badge">Premium</div>
+              <div class="product-image">👞</div>
+              <div class="product-info">
+                <div class="product-name">Italian Leather Loafers</div>
+                <div class="product-rating">⭐ 4.9 · 264 reviews</div>
+                <div class="product-price">$220.00 USD</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="recommend-cta">
+          <a href="home.html" class="view-all-btn">
+            <span>View All Products</span>
+            <span class="btn-arrow">→</span>
+          </a>
+          <p class="badge-line">Discover more · Add to cart · Free shipping on orders over $50</p>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <div class="footer-grid">
+          <div>
+            <div class="footer-brand">shopcart</div>
+            <div class="footer-links">
+              <a href="home.html">Shop All</a>
+              <a href="#about">About</a>
+              <a href="index.html#about">Contact</a>
+              <a href="index.html#about">Privacy Policy</a>
+              <a href="index.html#about">FAQ</a>
+            </div>
+          </div>
+          <div class="footer-subscribe">
+            <label>Subscribe for drop updates</label>
+            <input type="email" id="footerEmail" placeholder="Your email" />
+            <button type="button" id="footerSubscribeBtn">Send</button>
+            <div class="footer-social">
+              <a href="#">Instagram</a>
+              <a href="#">Twitter</a>
+              <a href="#">YouTube</a>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <a href="size-chart.html">SIZE CHART</a> &nbsp;·&nbsp;
+          © shopcart
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="loader.js"></script>
+  <script>
+    (function () {
+      function onReady() {
+        if (typeof hideLoader === 'function') hideLoader();
+        var bag = localStorage.getItem('shopcart_bag');
+        var count = 0;
+        if (bag) try { count = JSON.parse(bag).length; } catch (e) { }
+        var el = document.getElementById('headerBagCount');
+        if (el) el.textContent = count;
+
+        // ── Show user profile if logged in ──
+        updateAuthUI();
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onReady);
+      else onReady();
+
+      var hamburger = document.getElementById('hamburger');
+      var heroNav = document.getElementById('heroNav');
+      if (hamburger && heroNav) {
+        hamburger.addEventListener('click', function () {
+          heroNav.classList.toggle('mobile-open');
+        });
+      }
+
+      var subBtn = document.getElementById('footerSubscribeBtn');
+      if (subBtn) {
+        subBtn.addEventListener('click', function () {
+          var input = document.getElementById('footerEmail');
+          if (input && input.value.trim()) alert('Thanks for subscribing!');
+        });
+      }
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', function (e) {
+        var dd = document.getElementById('profileDropdown');
+        var prof = document.getElementById('navProfile');
+        if (dd && prof && !prof.contains(e.target)) {
+          dd.classList.remove('show');
+        }
+      });
+    })();
+
+    function updateAuthUI() {
+      var raw = localStorage.getItem('shopHubLoggedIn');
+      var loginBtn = document.getElementById('navLoginBtn');
+      var heroLogin = document.getElementById('heroLoginBtn');
+      var navProfile = document.getElementById('navProfile');
+
+      if (raw) {
+        try {
+          var user = JSON.parse(raw);
+          var name = user.username || user.email || 'User';
+          var email = user.email || '';
+          var picture = user.picture || '';
+          var role = user.role || 'customer';
+
+          // Hide login buttons
+          if (loginBtn) loginBtn.style.display = 'none';
+          if (heroLogin) heroLogin.style.display = 'none';
+
+          // Show profile
+          if (navProfile) {
+            navProfile.classList.add('active');
+            document.getElementById('profileName').textContent = name;
+            document.getElementById('pdName').textContent = name;
+            document.getElementById('pdEmail').textContent = email;
+
+            // Role badge
+            var roleEl = document.getElementById('pdRole');
+            if (roleEl) {
+              var roleColors = { admin: '#e74c3c', seller: '#3498db', customer: '#27ae60' };
+              var roleLabel = role.charAt(0).toUpperCase() + role.slice(1);
+              roleEl.innerHTML = '<span style="display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;letter-spacing:0.5px;color:#fff;background:' + (roleColors[role] || '#888') + '">' + roleLabel + '</span>';
+            }
+
+            var avatarEl = document.getElementById('profileAvatar');
+            if (picture) {
+              avatarEl.innerHTML = '<img src="' + picture + '" alt="Profile" referrerpolicy="no-referrer">';
+            } else {
+              var initial = name.charAt(0).toUpperCase();
+              avatarEl.innerHTML = '<div class="profile-initial">' + initial + '</div>';
+            }
+          }
+        } catch (e) { }
+      } else {
+        // Not logged in: show login buttons
+        if (loginBtn) loginBtn.style.display = '';
+        if (heroLogin) heroLogin.style.display = '';
+        if (navProfile) navProfile.classList.remove('active');
+      }
+    }
+
+    function toggleProfileDropdown() {
+      var dd = document.getElementById('profileDropdown');
+      if (dd) dd.classList.toggle('show');
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('shopHubLoggedIn');
+      localStorage.removeItem('shopHubToken');
+      // Also clear server session
+      fetch('/api/logout', { method: 'POST' }).catch(function () { });
+      updateAuthUI();
+      window.location.reload();
+    }
+  </script>
+</body>
+
+</html>

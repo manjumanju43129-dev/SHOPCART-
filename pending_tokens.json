@@ -1,0 +1,13 @@
+{
+  "reg:newuser@test.com": {
+    "email": "newuser@test.com",
+    "otp": "834995",
+    "expiry": "2026-02-26T11:17:18.948227",
+    "verified": true
+  },
+  "reg:konamcollege@gmail.com": {
+    "email": "konamcollege@gmail.com",
+    "otp": "459732",
+    "expiry": "2026-02-27T16:32:31.248536"
+  }
+}
